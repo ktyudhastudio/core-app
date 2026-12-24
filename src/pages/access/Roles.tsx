@@ -1,3 +1,4 @@
+import useCan from "@hooks/useCan";
 import { useState } from "react";
 import { Plus, ShieldCheck } from "lucide-react";
 import PageMeta from "@components/common/PageMeta";
@@ -23,6 +24,7 @@ import useUpdateRole from "@services/access/role/hooks/useUpdateRole";
 import type { Role } from "@services/access/role/interfaces/role.type";
 
 export default function RolesPage() {
+  const can = useCan();
   const [page, setPage] = useState(1);
   const { data, pagination, loading, error } = useGetRoles({ page, page_limit: 15 });
   const { createRole, pending: creating } = useCreateRole();
@@ -83,10 +85,12 @@ export default function RolesPage() {
         title="Roles"
         description="A user can hold many roles"
         actions={
+          can("roles create") && (
           <Button size="sm" onClick={() => open("new")}>
             <Plus />
             New role
           </Button>
+          )
         }
         loading={loading}
         error={error}
@@ -116,10 +120,12 @@ export default function RolesPage() {
               </Td>
               <Td className="text-muted-foreground">{formatDate(role.created_at)}</Td>
               <Td align="end">
-                <RowActions onEdit={() => open(role)} onDelete={() => setDeleting(role)}>
-                  <IconAction label="Manage permissions" onClick={() => openGrants(role)}>
-                    <ShieldCheck />
-                  </IconAction>
+                <RowActions onEdit={can("roles update") ? () => open(role) : undefined} onDelete={can("roles delete") ? () => setDeleting(role) : undefined}>
+                  {can("roles manage") && (
+                    <IconAction label="Manage permissions" onClick={() => openGrants(role)}>
+                      <ShieldCheck />
+                    </IconAction>
+                  )}
                 </RowActions>
               </Td>
             </tr>

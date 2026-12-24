@@ -1,3 +1,4 @@
+import useCan from "@hooks/useCan";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FolderOpen, Plus } from "lucide-react";
@@ -17,6 +18,7 @@ import useGetFolders from "@services/storage/folder/hooks/useGetFolders";
 import useRenameFolder from "@services/storage/folder/hooks/useRenameFolder";
 
 export default function FoldersPage() {
+  const can = useCan();
   const { data, loading, error } = useGetFolders("");
   const { createFolder, pending: creating } = useCreateFolder();
   const { renameFolder, pending: renaming } = useRenameFolder();
@@ -57,10 +59,12 @@ export default function FoldersPage() {
         title="Folders"
         description="Top-level folders in storage"
         actions={
+          can("storage-folders create") && (
           <Button size="sm" onClick={() => open("new")}>
             <Plus />
             New folder
           </Button>
+          )
         }
         loading={loading}
         error={error}
@@ -80,7 +84,7 @@ export default function FoldersPage() {
             <tr key={folder}>
               <Td className="font-medium text-foreground">{folder}</Td>
               <Td align="end">
-                <RowActions onEdit={() => open(folder)} onDelete={() => setDeleting(folder)}>
+                <RowActions onEdit={can("storage-folders rename") ? () => open(folder) : undefined} onDelete={can("storage-folders delete") ? () => setDeleting(folder) : undefined}>
                   <Link to={`/storage/files?folder=${encodeURIComponent(folder)}`} aria-label="Open folder" title="Open folder" className="flex size-8 items-center justify-center rounded-item text-muted-foreground hover:bg-accent hover:text-foreground [&>svg]:size-4">
                     <FolderOpen />
                   </Link>

@@ -1,7 +1,8 @@
+import useMenu from "@hooks/useMenu";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, LayoutDashboard, type LucideIcon } from "lucide-react";
 import Popover from "@components/ui/Popover";
-import { MENU, SECTION_ICONS, type MenuItem } from "@constants/menu";
+import { SECTION_ICONS, type MenuItem } from "@constants/menu";
 import { useTheme } from "@context/ThemeContext";
 import { cn } from "@helpers/cn";
 
@@ -23,8 +24,9 @@ export default function TopMenu() {
   const { pathname } = useLocation();
   const { skin } = useTheme();
   const isActive = (item: MenuItem): boolean => item.to === pathname || (item.children ?? []).some(isActive);
+  const menu = useMenu();
   const groups: Group[] = [];
-  for (const entry of MENU) {
+  for (const entry of menu) {
     if (typeof entry === "string") {
       groups.push({ label: entry, icon: SECTION_ICONS[entry] ?? LayoutDashboard, columns: [], active: false });
       continue;

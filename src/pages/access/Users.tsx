@@ -1,3 +1,4 @@
+import useCan from "@hooks/useCan";
 import { useState } from "react";
 import { Plus, Search, UserCog } from "lucide-react";
 import CopyText from "@components/common/CopyText";
@@ -27,6 +28,7 @@ import type { User } from "@services/access/user/interfaces/user.type";
 const EMPTY = { name: "", email: "", whatsapp: "" };
 
 export default function UsersPage() {
+  const can = useCan();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<Sort>({ key: "id", dir: -1 });
@@ -105,10 +107,12 @@ export default function UsersPage() {
         title="Users"
         description={pagination ? `${pagination.total} total` : undefined}
         actions={
+          can("users create") && (
           <Button size="sm" onClick={() => open("new")}>
             <Plus />
             New user
           </Button>
+          )
         }
         toolbar={
           <>
@@ -173,10 +177,10 @@ export default function UsersPage() {
               </Td>
               <Td className="text-muted-foreground">{formatDate(user.created_at)}</Td>
               <Td align="end">
-                <RowActions onEdit={() => open(user)} onDelete={() => setDeleting(user)}>
-                  <IconAction label="Assign roles" onClick={() => openRoles(user)}>
+                <RowActions onEdit={can("users update") ? () => open(user) : undefined} onDelete={can("users delete") ? () => setDeleting(user) : undefined}>
+                  {can("users assign-roles") && <IconAction label="Assign roles" onClick={() => openRoles(user)}>
                     <UserCog />
-                  </IconAction>
+                  </IconAction>}
                 </RowActions>
               </Td>
             </tr>
