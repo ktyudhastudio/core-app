@@ -1,0 +1,415 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Token dan nilai disalin dari CSS demo Midone */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+
+  --radius-item: 0.4375rem;
+  --radius-control: 0.625rem;
+  --radius-box: 0.9375rem;
+
+  --color-primary: oklch(37.9% 0.146 265.522);
+  --color-primary-foreground: oklch(97% 0.014 254.604);
+  --color-secondary: oklch(48% 0.03 262);
+  --color-secondary-foreground: white;
+  --color-success: oklch(54% 0.12 160);
+  --color-success-foreground: white;
+  --color-danger: oklch(55% 0.18 25);
+  --color-danger-foreground: white;
+  --color-pending: oklch(58% 0.15 48);
+  --color-pending-foreground: white;
+  --color-warning: oklch(60% 0.12 75);
+  --color-warning-foreground: white;
+
+  --color-background: oklch(98.4% 0.003 247.858);
+  --color-foreground: oklch(37.2% 0.044 257.287);
+  --color-card: white;
+  --color-popover: white;
+  --color-overlay: #0f172a80;
+  --color-muted: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+  --color-muted-foreground: color-mix(in oklab, var(--color-foreground) 65%, transparent);
+  --color-accent: color-mix(in oklab, var(--color-foreground) 5%, transparent);
+  --color-border: color-mix(in oklab, var(--color-foreground) 12%, transparent);
+  --color-input: color-mix(in oklab, var(--color-foreground) 18%, transparent);
+  --color-ring: color-mix(in oklab, var(--color-foreground) 18%, transparent);
+
+  --color-frame: var(--color-primary);
+  --color-frame-foreground: color-mix(in oklab, white 92%, var(--color-primary));
+
+  --shadow-control: 0 1px 2px 0 #0000000d;
+  --shadow-box: 0 1px 2px 0 #00000008, 0 4px 12px -2px #0000000d;
+  --shadow-popup: 0 4px 8px -4px #0000000f, 0 16px 32px -8px #00000029;
+  --shadow-raised: inset 0 1px 0 #ffffff2e, inset 0 0 0 1px #00000029, 0 1px 2px #00000014;
+  --shadow-pressed: inset 0 1px 2px #00000038, inset 0 0 0 1px #00000029;
+
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Warna ilustrasi (Illustration) */
+@theme inline {
+  --color-art-bun: var(--art-bun);
+  --color-art-bun-line: color-mix(in oklab, var(--art-bun) 45%, var(--art-ink));
+  --color-art-yellow: var(--art-yellow);
+  --color-art-yellow-line: color-mix(in oklab, var(--art-yellow) 45%, var(--art-ink));
+  --color-art-orange: var(--art-orange);
+  --color-art-orange-line: color-mix(in oklab, var(--art-orange) 45%, var(--art-ink));
+  --color-art-brown: var(--art-brown);
+  --color-art-brown-line: color-mix(in oklab, var(--art-brown) 45%, var(--art-ink));
+  --color-art-coffee: var(--art-coffee);
+  --color-art-coffee-line: color-mix(in oklab, var(--art-coffee) 45%, var(--art-ink));
+  --color-art-red: var(--art-red);
+  --color-art-red-line: color-mix(in oklab, var(--art-red) 45%, var(--art-ink));
+  --color-art-pink: var(--art-pink);
+  --color-art-pink-line: color-mix(in oklab, var(--art-pink) 45%, var(--art-ink));
+  --color-art-green: var(--art-green);
+  --color-art-green-line: color-mix(in oklab, var(--art-green) 45%, var(--art-ink));
+  --color-art-cream: var(--art-cream);
+  --color-art-cream-line: color-mix(in oklab, var(--art-cream) 45%, var(--art-ink));
+  --color-art-blue: var(--art-blue);
+  --color-art-blue-line: color-mix(in oklab, var(--art-blue) 45%, var(--art-ink));
+  --color-art-ink: var(--art-ink);
+}
+
+:root {
+  --art-bun: oklch(80% 0.12 70);
+  --art-yellow: oklch(88% 0.15 95);
+  --art-orange: oklch(74% 0.16 55);
+  --art-brown: oklch(60% 0.1 50);
+  --art-coffee: oklch(47% 0.07 50);
+  --art-red: oklch(65% 0.19 28);
+  --art-pink: oklch(83% 0.1 5);
+  --art-green: oklch(76% 0.16 138);
+  --art-cream: oklch(97% 0.02 85);
+  --art-blue: oklch(85% 0.07 230);
+  --art-ink: oklch(30% 0.05 50);
+  --box-stack-1: color-mix(in oklab, var(--color-card) 50%, var(--color-background));
+  --box-stack-2: var(--box-stack-1);
+  --box-stack-shade: color-mix(in oklab, var(--color-foreground) 4%, transparent);
+}
+
+.dark {
+  --color-primary: #4874f6;
+  --color-secondary: #acb7c9;
+  --color-secondary-foreground: oklch(20.8% 0.042 265.755);
+  --color-success: oklch(68% 0.12 160);
+  --color-success-foreground: oklch(20% 0.04 160);
+  --color-danger: oklch(66% 0.16 25);
+  --color-danger-foreground: oklch(20% 0.05 25);
+  --color-pending: oklch(70% 0.14 50);
+  --color-pending-foreground: oklch(22% 0.05 50);
+  --color-warning: oklch(78% 0.12 80);
+  --color-warning-foreground: oklch(28.6% 0.066 53.813);
+  --color-foreground: oklch(92.9% 0.013 255.508);
+  --color-background: #11151b;
+  --color-card: #181c24;
+  --color-popover: #1d222c;
+  --color-overlay: #000000a6;
+  --color-frame: #0c0f15;
+  --color-frame-foreground: var(--color-foreground);
+  --shadow-raised: inset 0 1px 0 #ffffff29, inset 0 -1px 0 #00000024, 0 0 0 1px #00000014, 0 1px 2px #00000024;
+  --shadow-pressed: inset 0 1px 2px #00000038, 0 0 0 1px #0000001a;
+  --art-bun: oklch(72% 0.11 70);
+  --art-yellow: oklch(80% 0.14 95);
+  --art-orange: oklch(68% 0.15 55);
+  --art-brown: oklch(55% 0.09 50);
+  --art-coffee: oklch(44% 0.06 50);
+  --art-red: oklch(60% 0.17 28);
+  --art-pink: oklch(74% 0.1 5);
+  --art-green: oklch(68% 0.14 138);
+  --art-cream: oklch(88% 0.02 85);
+  --art-blue: oklch(72% 0.07 230);
+  --art-ink: oklch(20% 0.03 50);
+  --box-stack-1: color-mix(in oklab, var(--color-card) 97%, var(--color-foreground));
+  --box-stack-2: color-mix(in oklab, var(--color-card) 95%, var(--color-foreground));
+  --box-stack-shade: color-mix(in oklab, var(--color-foreground) 7%, transparent);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-display);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tema warna — selector persis Midone (berlaku juga untuk elemen ber-data-theme, mis. swatch) */
+[data-theme="default"] { --color-primary: var(--color-blue-900); }
+[data-theme="midnight"] { --color-primary: var(--color-blue-950); }
+[data-theme="sky"] { --color-primary: var(--color-sky-800); }
+[data-theme="cyan"] { --color-primary: var(--color-cyan-800); }
+[data-theme="indigo"] { --color-primary: var(--color-indigo-900); }
+[data-theme="graphite"] {
+  --color-primary: var(--color-gray-900);
+  --color-primary-foreground: var(--color-gray-50);
+}
+:is(.dark[data-theme="default"], .dark [data-theme="default"], [data-theme="default"] .dark) { --color-primary: #4874f6; }
+:is(.dark[data-theme="midnight"], .dark [data-theme="midnight"], [data-theme="midnight"] .dark) { --color-primary: var(--color-blue-600); }
+:is(.dark[data-theme="sky"], .dark [data-theme="sky"], [data-theme="sky"] .dark) { --color-primary: var(--color-sky-600); }
+:is(.dark[data-theme="cyan"], .dark [data-theme="cyan"], [data-theme="cyan"] .dark) { --color-primary: var(--color-cyan-600); }
+:is(.dark[data-theme="indigo"], .dark [data-theme="indigo"], [data-theme="indigo"] .dark) { --color-primary: var(--color-indigo-500); }
+:is(.dark[data-theme="graphite"], .dark [data-theme="graphite"], [data-theme="graphite"] .dark) {
+  --color-primary: var(--color-gray-200);
+  --color-primary-foreground: var(--color-gray-900);
+}
+
+/* ===== Skin Enigma: permukaan terang, hanya bar atas yang berwarna ===== */
+html[data-skin="enigma"]:not(.dark) {
+  --color-frame: color-mix(in oklab, var(--color-primary) 5%, var(--color-background));
+  --color-frame-foreground: var(--color-foreground);
+}
+html[data-skin="enigma"]:not(.dark) .enigma-bar {
+  --color-frame: var(--color-primary);
+  --color-frame-foreground: color-mix(in oklab, white 92%, var(--color-primary));
+}
+html.dark[data-skin="enigma"] .enigma-bar {
+  --color-frame: var(--color-background);
+}
+
+/* ===== Tab menu samping (Rubick) — disalin dari CSS Midone ===== */
+.side-menu-tab,
+.side-menu-tab__layer {
+  --tab-radius: 2em;
+  --tab-fill: var(--color-background);
+  --layer-fill: var(--color-background);
+  --layer-opacity: 0.2;
+}
+.dark .side-menu-tab,
+.dark .side-menu-tab__layer {
+  --tab-fill: var(--color-background);
+  --layer-fill: color-mix(in oklab, var(--color-foreground) 6%, var(--color-frame));
+  --layer-opacity: 1;
+}
+.side-menu-tab {
+  background: var(--tab-fill);
+  border-radius: 9999px 0 0 9999px;
+}
+.side-menu-tab__line {
+  display: none;
+}
+.dark .side-menu-tab__line {
+  pointer-events: none;
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-foreground) 12%, var(--color-background));
+  stroke-width: 1px;
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.side-menu-tab::before,
+.side-menu-tab__layer::before {
+  content: "";
+  border-block: var(--tab-radius) solid #0000;
+  border-radius: var(--tab-radius) 0 0 var(--tab-radius) / calc(2 * var(--tab-radius));
+  mask:
+    radial-gradient(var(--tab-radius) at 0 var(--tab-radius), #0000 99%, #000 101%) 100% calc(-1 * var(--tab-radius)) / var(--tab-radius) 100% repeat-y,
+    conic-gradient(#000 0 0) padding-box;
+  margin: calc(var(--tab-radius) * -1) 0;
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 0 50%;
+}
+.dark .side-menu-tab::before,
+.dark .side-menu-tab__layer::before {
+  mask:
+    radial-gradient(var(--tab-radius) at 0 var(--tab-radius), #0000 99%, #000 101%) calc(100% - 1px) calc(-1 * var(--tab-radius)) / var(--tab-radius) 100% repeat-y,
+    conic-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0) 100% 0 / 1px 100% no-repeat;
+}
+.side-menu-tab::before {
+  z-index: -1;
+  background: var(--tab-fill);
+}
+.side-menu-tab__layer {
+  z-index: -2;
+  background: var(--layer-fill);
+  opacity: var(--layer-opacity);
+  pointer-events: none;
+  border-radius: 9999px 0 0 9999px;
+  position: absolute;
+  inset: 0.5rem 1px -0.5rem 0.5rem;
+}
+.dark .side-menu-tab__layer {
+  right: 0;
+}
+.side-menu-tab__layer::before {
+  background: var(--layer-fill);
+}
+
+/* ===== Tab menu atas (Rubick) ===== */
+.top-menu-tab {
+  --tab-radius: 1.25rem;
+  --tab-fill: var(--color-background);
+  --tab-line: var(--color-background);
+  background: var(--tab-fill);
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+  position: relative;
+}
+.dark .top-menu-tab {
+  --tab-line: color-mix(in oklab, var(--color-foreground) 12%, var(--color-background));
+  box-shadow:
+    inset 1px 0 0 var(--tab-line),
+    inset -1px 0 0 var(--tab-line),
+    inset 0 1px 0 var(--tab-line);
+}
+.top-menu-tab::before,
+.top-menu-tab::after {
+  content: "";
+  width: var(--tab-radius);
+  height: var(--tab-radius);
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+}
+.top-menu-tab::before {
+  background: radial-gradient(circle at 0 0, #0000 calc(var(--tab-radius) - 1.5px), var(--tab-line) calc(var(--tab-radius) - 1px), var(--tab-line) calc(var(--tab-radius) - 0.5px), var(--tab-fill) var(--tab-radius));
+  right: calc(100% - 1px);
+}
+.top-menu-tab::after {
+  background: radial-gradient(circle at 100% 0, #0000 calc(var(--tab-radius) - 1.5px), var(--tab-line) calc(var(--tab-radius) - 1px), var(--tab-line) calc(var(--tab-radius) - 0.5px), var(--tab-fill) var(--tab-radius));
+  left: calc(100% - 1px);
+}
+
+/* ===== Tonjolan panel Icewall ===== */
+.ice-bump__line {
+  fill: none;
+  stroke: #0000;
+  stroke-width: 1px;
+}
+.dark .ice-bump__line {
+  stroke: color-mix(in oklab, var(--color-foreground) 12%, var(--color-background));
+}
+
+/* ===== Box bertumpuk (Box raised) ===== */
+@utility box-stack {
+  isolation: isolate;
+  &::before {
+    content: "";
+    z-index: -1;
+    pointer-events: none;
+    border: 1px solid var(--color-border);
+    border-radius: inherit;
+    background: linear-gradient(var(--box-stack-shade), transparent) bottom / 100% 10px no-repeat, var(--box-stack-1);
+    clip-path: inset(calc(100% - 10px) -24px -24px);
+    position: absolute;
+    inset: 12px 12px -11px;
+  }
+}
+@utility box-stack-2 {
+  isolation: isolate;
+  &::before {
+    content: "";
+    z-index: -1;
+    pointer-events: none;
+    border: 1px solid var(--color-border);
+    border-radius: inherit;
+    background: linear-gradient(var(--box-stack-shade), transparent) bottom / 100% 10px no-repeat, var(--box-stack-1);
+    clip-path: inset(calc(100% - 10px) -24px -24px);
+    position: absolute;
+    inset: 12px 12px -11px;
+  }
+  &::after {
+    content: "";
+    z-index: -2;
+    pointer-events: none;
+    border: 1px solid var(--color-border);
+    border-radius: inherit;
+    background: linear-gradient(var(--box-stack-shade), transparent) bottom / 100% 10px no-repeat, var(--box-stack-2);
+    clip-path: inset(calc(100% - 10px) -24px -24px);
+    position: absolute;
+    inset: 24px 24px -21px;
+    box-shadow: 0 1px 2px #0000000a;
+  }
+}
+
+/* ===== ScrollArea ===== */
+.scroll-fill > [data-part="viewport"] {
+  overflow-x: hidden !important;
+}
+.scroll-fill > [data-part="viewport"] > [data-part="content"] {
+  flex-direction: column;
+  min-height: 100%;
+  display: flex;
+  min-width: 0 !important;
+}
+.scroll-on-frame > [data-part="scrollbar"] {
+  background: none;
+}
+.scroll-on-frame > [data-part="scrollbar"] > [data-part="thumb"] {
+  background: color-mix(in oklab, var(--color-frame-foreground) 35%, transparent);
+}
+
+/* Layout auth */
+.auth-art{--ink:#1f2a4a;--brand:var(--color-primary);width:100%;max-width:520px}
+.dark .auth-art{filter:brightness(.88)saturate(.92);--brand:#3b5bb5}
+.auth-art svg{width:100%;height:auto;display:block;overflow:visible}
+.auth-art text{fill:var(--ink);stroke:none;font-family:inherit}
+.auth-art .t-small{opacity:.65;font-size:10px}
+.auth-art .t-big{letter-spacing:-.02em;font-size:17px;font-weight:600}
+.auth-art .t-tag{font-size:11px;font-weight:500}
+.auth-art .lamp{transform-origin:300px 14px;animation:6s ease-in-out infinite alternate auth-swing}
+.auth-art .plant{transform-origin:454px 314px;animation:5s ease-in-out infinite alternate auth-sway}
+.auth-art .rina-head{transform-origin:190px 244px;animation:8s ease-in-out infinite auth-tilt}
+.auth-art .bayu-head{transform-origin:330px 244px;animation:8s ease-in-out infinite auth-nod}
+.auth-art .steam{opacity:0;animation:2.6s ease-out infinite auth-steam}
+.auth-art .steam.s2{animation-delay:1.3s}
+.auth-art .card{animation:8s cubic-bezier(.16,1,.3,1) infinite auth-pop}
+.auth-art .area{animation:8s infinite auth-area}
+.auth-art .line{stroke-dasharray:1;animation:8s cubic-bezier(.65,0,.35,1) infinite auth-draw}
+.auth-art .tag{animation:8s cubic-bezier(.16,1,.3,1) infinite auth-tag}
+@keyframes auth-swing{0%{transform:rotate(-2.5deg)}
+to{transform:rotate(2.5deg)}
+}
+@keyframes auth-sway{0%{transform:rotate(-2deg)}
+to{transform:rotate(2.5deg)}
+}
+@keyframes auth-tilt{0%,30%{transform:none}
+38%,62%{transform:rotate(-3deg)}
+70%,to{transform:none}
+}
+@keyframes auth-nod{0%,52%{transform:none}
+56%{transform:translateY(1px)rotate(-2deg)}
+60%{transform:none}
+64%{transform:translateY(1px)rotate(-2deg)}
+68%,to{transform:none}
+}
+@keyframes auth-steam{0%{opacity:0;transform:translateY(6px)}
+30%{opacity:.7}
+to{opacity:0;transform:translateY(-14px)}
+}
+@keyframes auth-pop{0%,4%{opacity:0;transform:translateY(8px)}
+12%,92%{opacity:1;transform:none}
+98%,to{opacity:0}
+}
+@keyframes auth-draw{0%,12%{stroke-dashoffset:1px}
+45%,to{stroke-dashoffset:0}
+}
+@keyframes auth-area{0%,30%{opacity:0}
+50%,to{opacity:1}
+}
+@keyframes auth-tag{0%,50%{opacity:0;transform:translateY(8px)}
+56%,92%{opacity:1;transform:none}
+98%,to{opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.auth-art .lamp,.auth-art .plant,.auth-art .rina-head,.auth-art .bayu-head,.auth-art .steam,.auth-art .card,.auth-art .area,.auth-art .line,.auth-art .tag{animation:none}
+.auth-art .steam{opacity:.6}
+}
+.auth-art-panel{background:color-mix(in oklab, var(--color-primary) 7%, var(--color-background))}
+.auth-art-panel:before{content:"";background-image:radial-gradient(color-mix(in oklab, var(--color-primary) 35%, transparent) 1px, transparent 1.3px);background-size:16px 16px;position:absolute;inset:0;-webkit-mask-image:radial-gradient(70% 60% at 50% 45%,#000 30%,#0000 80%);mask-image:radial-gradient(70% 60% at 50% 45%,#000 30%,#0000 80%)}
+
+/* Loader */
+@keyframes loader-bar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.loader-bar{animation:loader-bar 1.2s ease-in-out infinite}
+
+/* Skeleton */
+.skeleton{background:linear-gradient(100deg,var(--color-muted) 30%,color-mix(in oklab,var(--color-muted) 40%,var(--color-card)) 50%,var(--color-muted) 70%);background-size:300% 100%;animation:skeleton 1.4s ease-in-out infinite}
+@keyframes skeleton{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
+@keyframes state-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.state-float{animation:state-float 3.2s ease-in-out infinite}
