@@ -1,3 +1,4 @@
+import useCan from "@hooks/useCan";
 import StateView from "@components/common/StateView";
 import Skeleton from "@components/ui/Skeleton";
 import { useRef, useState } from "react";
@@ -27,6 +28,7 @@ import type { StoredFile } from "@services/storage/file/interfaces/file.type";
 import useGetFolders from "@services/storage/folder/hooks/useGetFolders";
 
 export default function FilesPage() {
+  const can = useCan();
   const [params, setParams] = useSearchParams();
   const folder = params.get("folder") ?? "";
   const [recursive, setRecursive] = useState(false);
@@ -90,10 +92,12 @@ export default function FilesPage() {
             <h1 className="font-medium text-foreground">Files</h1>
             <span className="text-xs text-muted-foreground">{folder ? `/${folder}` : "Root folder"}</span>
           </div>
-          <Button size="sm" onClick={() => (setQueue([]), setRejected(undefined), setUploadOpen(true))}>
-            <Upload />
-            Upload
-          </Button>
+          {can("storage-files upload") && (
+            <Button size="sm" onClick={() => (setQueue([]), setRejected(undefined), setUploadOpen(true))}>
+              <Upload />
+              Upload
+            </Button>
+          )}
         </div>
         <div className={cn("overflow-hidden", PANEL)}>
           <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
@@ -154,7 +158,7 @@ export default function FilesPage() {
                     {file.folder && <p className="mt-0.5 truncate text-xs text-muted-foreground">/{file.folder}</p>}
                   </div>
                   <div className="absolute end-1.5 top-1.5 flex gap-0 rounded-control max-md:[&_button]:size-7 md:end-2 md:top-2 md:gap-0.5 border border-border bg-popover p-0.5 opacity-0 shadow-control transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-md:opacity-100">
-                    <RowActions onDelete={() => setDeleting(file)}>
+                    <RowActions onDelete={can("storage-files delete") ? () => setDeleting(file) : undefined}>
                       <IconAction label="Copy link" onClick={() => copyText(file.url)}>
                         <Copy />
                       </IconAction>
@@ -172,15 +176,17 @@ export default function FilesPage() {
                           </button>
                         )}
                       />
-                      <IconAction
-                        label="Replace file"
-                        onClick={() => {
-                          setTarget(file);
-                          replacer.current?.click();
-                        }}
-                      >
-                        <Upload />
-                      </IconAction>
+                      {can("storage-files replace") && (
+                        <IconAction
+                          label="Replace file"
+                          onClick={() => {
+                            setTarget(file);
+                            replacer.current?.click();
+                          }}
+                        >
+                          <Upload />
+                        </IconAction>
+                      )}
                     </RowActions>
                   </div>
                 </li>

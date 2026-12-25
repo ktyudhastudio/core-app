@@ -1,3 +1,4 @@
+import useCan from "@hooks/useCan";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import PageMeta from "@components/common/PageMeta";
@@ -25,6 +26,7 @@ const ACTIONS = ["read", "create", "update", "delete"] as const;
 const OBJECT = /^[a-z0-9_-]+$/;
 
 export default function PermissionsPage() {
+  const can = useCan();
   const [page, setPage] = useState(1);
   const { data, pagination, loading, error } = useGetPermissions({ page, page_limit: 15 });
   const { createPermission, pending: creating } = useCreatePermission();
@@ -90,10 +92,12 @@ export default function PermissionsPage() {
         title="Permissions"
         description="Named “object action”, e.g. users read"
         actions={
+          can("permissions create") && (
           <Button size="sm" onClick={() => open("new")}>
             <Plus />
             New permission
           </Button>
+          )
         }
         loading={loading}
         error={error}
@@ -117,7 +121,7 @@ export default function PermissionsPage() {
               <Td className="font-medium text-foreground">{item.name}</Td>
               <Td className="text-muted-foreground">{formatDate(item.created_at)}</Td>
               <Td align="end">
-                <RowActions onEdit={() => open(item)} onDelete={() => setDeleting(item)} />
+                <RowActions onEdit={can("permissions update") ? () => open(item) : undefined} onDelete={can("permissions delete") ? () => setDeleting(item) : undefined} />
               </Td>
             </tr>
           ))}

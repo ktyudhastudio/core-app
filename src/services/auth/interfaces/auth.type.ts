@@ -5,6 +5,10 @@ export interface User {
   whatsapp: string | null;
   created_at: string;
   updated_at: string;
+  /** nama role dan permission efektif; kosong/undefined bila BE belum mengirim */
+  roles?: string[];
+  permissions?: string[];
+  is_super_admin?: boolean;
 }
 
 export interface TokenPair {

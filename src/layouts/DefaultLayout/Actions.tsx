@@ -1,3 +1,5 @@
+import useMenu from "@hooks/useMenu";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, KeyRound, LayoutGrid, LogOut, Moon, Sun } from "lucide-react";
 import Avatar from "@components/ui/Avatar";
@@ -5,7 +7,7 @@ import Command, { type CommandItem } from "@components/ui/Command";
 import Menu, { type MenuEntry } from "@components/ui/Menu";
 import Popover from "@components/ui/Popover";
 import type { TriggerProps } from "@components/ui/zag";
-import { MENU, type MenuItem } from "@constants/menu";
+import { type MenuItem } from "@constants/menu";
 import { useTheme } from "@context/ThemeContext";
 import useLogout from "@services/auth/hooks/useLogout";
 import useGlobalStore from "@store/useStore";
@@ -26,7 +28,6 @@ const pages = (items: Array<MenuItem | string>, parent?: string): CommandItem[] 
         ],
   );
 
-const SEARCH: CommandItem[] = pages(MENU);
 
 const GROUP_ICONS = { Pages: <LayoutGrid /> };
 
@@ -79,12 +80,14 @@ export default function Actions({ frame }: { frame?: boolean }) {
   const navigate = useNavigate();
   const { dark, set } = useTheme();
   const { name } = useCurrentUser();
+  const menu = useMenu();
+  const search = useMemo(() => pages(menu), [menu]);
   const icon = frame ? iconOnFrame : iconOnPage;
 
   return (
     <div className="ms-auto flex items-center gap-1">
       <Command
-        items={SEARCH}
+        items={search}
         placeholder="Quick search..."
         groupIcons={GROUP_ICONS}
         className={

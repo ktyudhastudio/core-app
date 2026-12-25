@@ -1,68 +1,35 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { CheckCircle2, Clock, Megaphone, XCircle } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { CheckCircle2, Megaphone } from "lucide-react";
 import PageMeta from "@components/common/PageMeta";
 import Badge from "@components/ui/Badge";
 import Box, { BOX_PANEL, PANEL } from "@components/ui/Box";
 import Button from "@components/ui/Button";
 import Field from "@components/ui/Field";
 import { Textarea } from "@components/ui/Input";
-import Progress from "@components/ui/Progress";
 import { toaster } from "@components/ui/Toaster";
 import { cn } from "@helpers/cn";
-import { displayRecipient, parseRecipients } from "@helpers/whatsapp";
-import useGetBroadcast from "@services/whatsapp/broadcast/hooks/useGetBroadcast";
+import { parseRecipients } from "@helpers/whatsapp";
 import useSendBroadcast from "@services/whatsapp/broadcast/hooks/useSendBroadcast";
 import type { Broadcast } from "@services/whatsapp/broadcast/interfaces/broadcast.type";
 
 const MAX = 100;
 
-function Result({ batch, onReset }: { batch: Broadcast; onReset: () => void }) {
-  const live = useGetBroadcast(batch.batch_id);
-  const current = live.data ?? batch;
-  const sent = current.sent ?? 0;
-  const failed = current.failed ?? 0;
-  const pending = current.pending ?? Math.max(0, current.total - sent - failed);
-
-  useEffect(() => {
-    if (pending === 0) return;
-    const timer = setInterval(() => void live.reload(), 2500);
-
-    return () => clearInterval(timer);
-  }, [pending, live]);
-
+function Queued({ batch, onReset }: { batch: Broadcast; onReset: () => void }) {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-medium text-foreground">{pending > 0 ? "Sending…" : "Broadcast finished"}</span>
-          <span className="text-muted-foreground">
-            {sent + failed} / {current.total}
-          </span>
-        </div>
-        <Progress value={current.total ? ((sent + failed) / current.total) * 100 : 0} />
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="success" look="outline">{sent} sent</Badge>
-          {failed > 0 && <Badge variant="danger" look="outline">{failed} failed</Badge>}
-          {pending > 0 && <Badge variant="pending" look="outline">{pending} pending</Badge>}
-        </div>
-      </div>
-      {!!current.results?.length && (
-        <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-control border border-border">
-          {current.results.map((r) => (
-            <li key={r.to} className="flex items-center gap-3 px-3 py-2.5 text-sm">
-              {r.status === "sent" ? <CheckCircle2 className="size-4 text-success" /> : r.status === "failed" ? <XCircle className="size-4 text-danger" /> : <Clock className="size-4 text-muted-foreground" />}
-              <span className="font-medium text-foreground">{displayRecipient(r.to)}</span>
-              {r.error && <span className="ms-auto truncate text-xs text-danger">{r.error}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="flex max-w-xl flex-col items-start gap-4">
+      <span className="flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
+        <CheckCircle2 className="size-7" />
+      </span>
       <div>
-        <Button look="outline" variant="ghost" onClick={onReset}>
-          <Megaphone />
-          New broadcast
-        </Button>
+        <p className="text-lg font-medium text-foreground">Broadcast queued</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {batch.total} {batch.total === 1 ? "message is" : "messages are"} being sent one by one in the background, with a short pause between each so the number stays safe. Delivery results aren't tracked here.
+        </p>
       </div>
+      <Button look="outline" variant="ghost" onClick={onReset}>
+        <Megaphone />
+        New broadcast
+      </Button>
     </div>
   );
 }
@@ -99,7 +66,7 @@ export default function BroadcastPage() {
         </div>
         <div className={cn("p-5", PANEL)}>
           {batch ? (
-            <Result batch={batch} onReset={() => (setBatch(null), setRaw(""), setMessage(""))} />
+            <Queued batch={batch} onReset={() => (setBatch(null), setRaw(""), setMessage(""))} />
           ) : (
             <form onSubmit={submit} className="flex max-w-2xl flex-col gap-5">
               <Field

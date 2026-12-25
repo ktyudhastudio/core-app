@@ -1,3 +1,4 @@
+import useCan from "@hooks/useCan";
 import { useState } from "react";
 import { Copy, Plus } from "lucide-react";
 import PageMeta from "@components/common/PageMeta";
@@ -20,6 +21,7 @@ import useUpdateApiKey from "@services/auth/api-key/hooks/useUpdateApiKey";
 import type { ApiKey, CreatedApiKey } from "@services/auth/api-key/interfaces/api-key.type";
 
 export default function ApiKeysPage() {
+  const can = useCan();
   const [page, setPage] = useState(1);
   const { data, pagination, loading, error } = useGetApiKeys({ page, page_limit: 10 });
   const { createApiKey, pending: creating } = useCreateApiKey();
@@ -77,10 +79,12 @@ export default function ApiKeysPage() {
         title="API keys"
         description="For server-to-server access"
         actions={
+          can("api-keys create") && (
           <Button size="sm" onClick={() => open("new")}>
             <Plus />
             New API key
           </Button>
+          )
         }
         loading={loading}
         error={error}
@@ -110,7 +114,7 @@ export default function ApiKeysPage() {
               </Td>
               <Td className="text-muted-foreground">{formatDate(key.created_at)}</Td>
               <Td align="end">
-                <RowActions onEdit={() => open(key)} onDelete={() => setDeleting(key)} />
+                <RowActions onEdit={can("api-keys update") ? () => open(key) : undefined} onDelete={can("api-keys delete") ? () => setDeleting(key) : undefined} />
               </Td>
             </tr>
           ))}

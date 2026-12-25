@@ -1,7 +1,6 @@
 import {
   CloudUpload, Folder, FolderOpen, Image, KeyRound, LayoutDashboard, LockKeyhole, MessageCircle, MessageSquareShare,
   ShieldCheck, UsersRound, Wifi, type LucideIcon,
-  MessagesSquare,
   Megaphone,
 } from "lucide-react";
 
@@ -10,6 +9,8 @@ export interface MenuItem {
   icon: LucideIcon;
   to?: string;
   badge?: number;
+  /** izin yang dibutuhkan agar menu tampil */
+  permission?: string;
   children?: MenuItem[];
 }
 
@@ -18,22 +19,21 @@ export type MenuEntry = string | MenuItem;
 
 export const MENU: MenuEntry[] = [
   "Overview",
-  { title: "Dashboard", icon: LayoutDashboard, to: "/" },
+  { title: "Dashboard", icon: LayoutDashboard, to: "/", permission: "dashboard read" },
   "Users",
-  { title: "Users", icon: UsersRound, to: "/users" },
-  { title: "Roles", icon: ShieldCheck, to: "/roles" },
-  { title: "Permissions", icon: LockKeyhole, to: "/permissions" },
+  { title: "Users", icon: UsersRound, to: "/users", permission: "users read" },
+  { title: "Roles", icon: ShieldCheck, to: "/roles", permission: "roles read" },
+  { title: "Permissions", icon: LockKeyhole, to: "/permissions", permission: "permissions read" },
   "WhatsApp",
-  { title: "Chats", icon: MessagesSquare, to: "/whatsapp/chats" },
-  { title: "Broadcast", icon: Megaphone, to: "/whatsapp/broadcast" },
-  { title: "Send message", icon: MessageSquareShare, to: "/whatsapp/messages" },
-  { title: "Media", icon: Image, to: "/whatsapp/media" },
-  { title: "Connection", icon: Wifi, to: "/whatsapp/status" },
+  { title: "Broadcast", icon: Megaphone, to: "/whatsapp/broadcast", permission: "whatsapp broadcast" },
+  { title: "Send message", icon: MessageSquareShare, to: "/whatsapp/messages", permission: "whatsapp send" },
+  { title: "Media", icon: Image, to: "/whatsapp/media", permission: "whatsapp send" },
+  { title: "Connection", icon: Wifi, to: "/whatsapp/status", permission: "whatsapp status" },
   "Storage",
-  { title: "Files", icon: FolderOpen, to: "/storage/files" },
-  { title: "Folders", icon: Folder, to: "/storage/folders" },
+  { title: "Files", icon: FolderOpen, to: "/storage/files", permission: "storage-files read" },
+  { title: "Folders", icon: Folder, to: "/storage/folders", permission: "storage-folders read" },
   "API keys",
-  { title: "API keys", icon: KeyRound, to: "/api-keys" },
+  { title: "API keys", icon: KeyRound, to: "/api-keys", permission: "api-keys read" },
 ];
 
 /** Ikon tiap bagian pada top menu */
@@ -82,3 +82,24 @@ export function breadcrumbFor(pathname: string): { label: string; href?: string 
 
 export const ALL_LINKS = flatten(MENU.filter((e): e is MenuItem => !isSection(e)));
 
+
+/** Buang menu yang tak diizinkan, lalu bagian yang tak punya menu lagi */
+export function filterMenu(menu: MenuEntry[], can: (permission?: string) => boolean): MenuEntry[] {
+  const keep = (item: MenuItem): MenuItem | undefined => {
+    if (!can(item.permission)) return undefined;
+    if (!item.children) return item;
+    const children = item.children.map(keep).filter((c): c is MenuItem => !!c);
+
+    return children.length ? { ...item, children } : undefined;
+  };
+  const out: MenuEntry[] = [];
+  for (const entry of menu) {
+    if (isSection(entry)) out.push(entry);
+    else {
+      const item = keep(entry);
+      if (item) out.push(item);
+    }
+  }
+
+  return out.filter((entry, i) => !isSection(entry) || (out[i + 1] !== undefined && !isSection(out[i + 1])));
+}

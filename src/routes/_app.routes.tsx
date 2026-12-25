@@ -8,7 +8,6 @@ const UsersPage = lazy(() => import("@pages/access/Users"));
 const RolesPage = lazy(() => import("@pages/access/Roles"));
 const PermissionsPage = lazy(() => import("@pages/access/Permissions"));
 const MessagesPage = lazy(() => import("@pages/whatsapp/Messages"));
-const ChatsPage = lazy(() => import("@pages/whatsapp/Chats"));
 const BroadcastPage = lazy(() => import("@pages/whatsapp/Broadcast"));
 const MediaPage = lazy(() => import("@pages/whatsapp/Media"));
 const StatusPage = lazy(() => import("@pages/whatsapp/Status"));
@@ -30,7 +29,6 @@ const appRoutes: RouteObject[] = [
       { path: "users", element: <UsersPage /> },
       { path: "roles", element: <RolesPage /> },
       { path: "permissions", element: <PermissionsPage /> },
-      { path: "whatsapp/chats", element: <ChatsPage /> },
       { path: "whatsapp/broadcast", element: <BroadcastPage /> },
       { path: "whatsapp/messages", element: <MessagesPage /> },
       { path: "whatsapp/media", element: <MediaPage /> },

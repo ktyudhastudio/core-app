@@ -1,3 +1,4 @@
+import useMenu from "@hooks/useMenu";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -32,6 +33,7 @@ function withActiveOpen(open: Set<string>, pathname: string) {
 
 /** Menu samping bertingkat (accordion) */
 export default function MenuTree({ compact, sheet, onNavigate }: TreeProps) {
+  const menu = useMenu();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(() => withActiveOpen(new Set(), pathname));
   const [seen, setSeen] = useState(pathname);
@@ -49,7 +51,7 @@ export default function MenuTree({ compact, sheet, onNavigate }: TreeProps) {
 
   return (
     <ul className="flex flex-col pb-3">
-      {MENU.map((entry, i) =>
+      {menu.map((entry, i) =>
         isSection(entry) ? (
           <li
             key={i}
