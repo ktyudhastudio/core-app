@@ -15,6 +15,7 @@ import useDebounced from "@hooks/useDebounced";
 import useGetChatMessages from "@services/whatsapp/chat/hooks/useGetChatMessages";
 import useGetChats from "@services/whatsapp/chat/hooks/useGetChats";
 import type { Chat, ChatMessage, MessageType } from "@services/whatsapp/chat/interfaces/chat.type";
+import { AttachMenu, ChatMenu, MessageActions } from "@modules/whatsapp/chats/ChatTools";
 import useSendMessage from "@services/whatsapp/message/hooks/useSendMessage";
 
 const TYPE_ICON: Record<MessageType, typeof FileText | null> = { text: null, image: Image, video: Video, audio: Mic, document: FileText, sticker: Smile, location: MapPin, other: Paperclip };
@@ -47,7 +48,7 @@ function Bubble({ message, group }: { message: ChatMessage; group: boolean }) {
   const body = message.text ?? message.caption;
 
   return (
-    <div className={cn("flex", message.from_me ? "justify-end" : "justify-start")}>
+    <div className={cn("group/bubble flex items-center gap-1", message.from_me ? "flex-row-reverse justify-start" : "justify-start")}>
       <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-control md:max-w-[70%]", message.from_me ? "rounded-ee-sm bg-primary text-primary-foreground" : "rounded-es-sm bg-card text-foreground")}>
         {group && !message.from_me && <p className="mb-0.5 text-xs font-medium text-primary">{message.push_name ?? message.sender_jid?.replace(/@.*/, "")}</p>}
         {Icon && (
@@ -62,6 +63,7 @@ function Bubble({ message, group }: { message: ChatMessage; group: boolean }) {
           <Tick message={message} />
         </span>
       </div>
+      <MessageActions message={message} />
     </div>
   );
 }
@@ -101,6 +103,7 @@ function MessagePage({ jid, before, group, live, onOlder }: { jid: string; befor
 
 function Thread({ chat, onBack }: { chat: Pick<Chat, "jid" | "name" | "is_group">; onBack: () => void }) {
   const { sendMessage, pending } = useSendMessage();
+  const latest = useGetChatMessages(chat.jid, { limit: 30 });
   const [cursors, setCursors] = useState<string[]>([]);
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
@@ -129,6 +132,7 @@ function Thread({ chat, onBack }: { chat: Pick<Chat, "jid" | "name" | "is_group"
           <p className="truncate font-medium text-foreground">{chatTitle(chat)}</p>
           <p className="text-xs text-muted-foreground">{chat.is_group ? "Group" : displayRecipient(chat.jid.replace("@s.whatsapp.net", ""))}</p>
         </div>
+        <ChatMenu jid={chat.jid} messages={latest.data ?? []} />
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-muted/40 p-4">
         {[...cursors].reverse().map((cursor, i) => (
@@ -138,6 +142,7 @@ function Thread({ chat, onBack }: { chat: Pick<Chat, "jid" | "name" | "is_group"
         <div ref={end} />
       </div>
       <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
+        <AttachMenu jid={chat.jid} />
         <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message" aria-label="Message" maxLength={4096} />
         <Button type="submit" disabled={!text.trim() || pending} aria-label="Send">
           <Send />

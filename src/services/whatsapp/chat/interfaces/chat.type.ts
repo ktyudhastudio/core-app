@@ -25,3 +25,19 @@ export interface Chat {
   last_message: (Pick<ChatMessage, "id" | "from_me" | "type" | "text" | "file_name" | "status" | "timestamp">) | null;
   updated_at: string;
 }
+
+/** Kunci pesan WhatsApp (bentuk Baileys) untuk aksi per pesan */
+export interface MessageKey {
+  remoteJid: string;
+  id: string;
+  fromMe: boolean;
+  participant?: string;
+}
+
+/** Kunci pesan dari baris pesan chat */
+export const keyOf = (message: Pick<ChatMessage, "id" | "jid" | "from_me" | "sender_jid">): MessageKey => ({
+  remoteJid: message.jid,
+  id: message.id,
+  fromMe: message.from_me,
+  ...(message.jid.endsWith("@g.us") && !message.from_me && message.sender_jid ? { participant: message.sender_jid } : {}),
+});

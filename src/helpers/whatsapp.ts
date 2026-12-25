@@ -47,3 +47,19 @@ export function parseRecipients(raw: string) {
 
   return { valid: [...valid], invalid };
 }
+
+/** Nomor 62… → JID pengguna */
+export const toUserJid = (normalized: string) => `${normalized}@s.whatsapp.net`;
+
+/** JID pengguna/grup untuk ditampilkan */
+export const displayJid = (jid: string) => displayRecipient(jid.replace(/@(s\.whatsapp\.net|lid)$/, ""));
+
+/** Nomor atau JID dari isian → JID siap kirim; null bila tak valid */
+export function parseJid(input: string): string | null {
+  const value = input.trim();
+  if (!value) return null;
+  if (value.includes("@")) return value;
+  const normalized = normalizeWhatsapp(value);
+
+  return isValidWhatsapp(normalized) ? toUserJid(normalized) : null;
+}
