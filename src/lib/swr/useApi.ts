@@ -18,5 +18,5 @@ export default function useApi<T>(path: string | null, params?: Params) {
   const fetcher = async () => (await axiosInstance({ withToken: true }).get<Envelope<T>>(path!, { params: clean(params) })).data;
   const { data, error, isLoading, mutate } = useSWR(path ? keyOf(path, params) : null, fetcher, { keepPreviousData: true, revalidateOnFocus: false });
 
-  return { data: data?.data, pagination: data?.pagination, error: error ? getRequestError(error) : undefined, loading: isLoading, reload: mutate };
+  return { data: data?.data, pagination: data?.pagination, envelope: data, error: error ? getRequestError(error) : undefined, loading: isLoading, reload: mutate };
 }

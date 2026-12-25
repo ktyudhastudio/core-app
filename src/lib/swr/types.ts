@@ -2,6 +2,8 @@ export interface Envelope<T> {
   status: string;
   data: T;
   pagination?: Pagination;
+  /** kursor halaman pesan yang lebih lama (hanya endpoint pesan chat) */
+  next_before?: string | null;
 }
 
 export interface Pagination {

@@ -2,6 +2,7 @@ import {
   CloudUpload, Folder, FolderOpen, Image, KeyRound, LayoutDashboard, LockKeyhole, MessageCircle, MessageSquareShare,
   ShieldCheck, UsersRound, Wifi, type LucideIcon,
   Megaphone,
+  MessagesSquare,
 } from "lucide-react";
 
 export interface MenuItem {
@@ -25,6 +26,7 @@ export const MENU: MenuEntry[] = [
   { title: "Roles", icon: ShieldCheck, to: "/roles", permission: "roles read" },
   { title: "Permissions", icon: LockKeyhole, to: "/permissions", permission: "permissions read" },
   "WhatsApp",
+  { title: "Chats", icon: MessagesSquare, to: "/whatsapp/chats", permission: "whatsapp read" },
   { title: "Broadcast", icon: Megaphone, to: "/whatsapp/broadcast", permission: "whatsapp broadcast" },
   { title: "Send message", icon: MessageSquareShare, to: "/whatsapp/messages", permission: "whatsapp send" },
   { title: "Media", icon: Image, to: "/whatsapp/media", permission: "whatsapp send" },
