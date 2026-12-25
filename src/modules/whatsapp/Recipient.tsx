@@ -1,7 +1,10 @@
 import { useState } from "react";
+import NativeSelect from "@components/ui/NativeSelect";
 import Field from "@components/ui/Field";
 import Input from "@components/ui/Input";
 import Segmented from "@components/ui/Segmented";
+import useCan from "@hooks/useCan";
+import useGetGroups from "@services/whatsapp/group/hooks/useGetGroups";
 import { formatNational, isValidWhatsapp, nationalDigits, normalizeWhatsapp } from "@helpers/whatsapp";
 
 const MODES = ["Number", "Group"] as const;
@@ -25,6 +28,7 @@ export default function Recipient({ onChange, error, id = "recipient", autoFocus
   const [digits, setDigits] = useState("");
   const [group, setGroup] = useState("");
   const [touched, setTouched] = useState(false);
+  const groups = useGetGroups(useCan()("whatsapp-groups read") && mode === "Group");
 
   const emit = (nextMode: Mode, nextDigits: string, nextGroup: string) => {
     if (nextMode === "Number") {
@@ -84,6 +88,24 @@ export default function Recipient({ onChange, error, id = "recipient", autoFocus
           />
         </div>
       ) : (
+        <div className="flex flex-col gap-2">
+        {!!groups.data?.length && (
+          <NativeSelect
+            aria-label="Pick a group"
+            value={groups.data.some((g) => g.id === group) ? group : ""}
+            onChange={(e) => {
+              setGroup(e.target.value);
+              emit(mode, digits, e.target.value);
+            }}
+          >
+            <option value="">Pick a group</option>
+            {groups.data.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.subject}
+              </option>
+            ))}
+          </NativeSelect>
+        )}
         <Input
           id={id}
           autoComplete="off"
@@ -97,6 +119,7 @@ export default function Recipient({ onChange, error, id = "recipient", autoFocus
           }}
           onBlur={() => setTouched(true)}
         />
+        </div>
       )}
     </Field>
   );

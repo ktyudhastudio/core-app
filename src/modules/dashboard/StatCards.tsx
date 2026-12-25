@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, KeyRound, LockKeyhole, MessageSquareShare, ShieldCheck, UsersRound, Wifi, WifiOff, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, KeyRound, LockKeyhole, MessageSquareShare, MessagesSquare, ShieldCheck, TriangleAlert, UsersRound, Wifi, WifiOff, type LucideIcon } from "lucide-react";
 import Box, { BOX_PANEL, PANEL } from "@components/ui/Box";
+import Chart from "@components/ui/Chart";
 import Skeleton from "@components/ui/Skeleton";
 import { cn } from "@helpers/cn";
 import type { Dashboard } from "@services/dashboard/interfaces/dashboard.type";
@@ -44,6 +45,37 @@ const ACCESS = (d: Dashboard): { label: string; value: number; icon: LucideIcon;
   { label: "Active API keys", value: d.totals.api_keys_active, icon: KeyRound, to: "/api-keys", tone: "bg-success/10 text-success" },
 ];
 
+const MESSAGES = (w: Dashboard["whatsapp"]): { label: string; value: number; icon: LucideIcon; tone: string }[] => [
+  { label: "Messages today", value: w.messages_today, icon: MessagesSquare, tone: "bg-primary/10 text-primary" },
+  { label: "Incoming today", value: w.incoming_today, icon: ArrowDownLeft, tone: "bg-success/10 text-success" },
+  { label: "Outgoing today", value: w.outgoing_today, icon: ArrowUpRight, tone: "bg-pending/10 text-pending" },
+  { label: "Failed (total)", value: w.failed_total, icon: TriangleAlert, tone: "bg-danger/10 text-danger" },
+];
+
+function Activity({ days, total }: { days: Dashboard["whatsapp"]["messages_per_day"]; total: number }) {
+  return (
+    <Box className={cn("p-2", BOX_PANEL)}>
+      <div className={cn("p-5", PANEL)}>
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 className="text-base font-medium text-foreground">Messages, last 14 days</h2>
+          <span className="text-xs text-muted-foreground">{total.toLocaleString()} total</span>
+        </div>
+        <Chart
+          type="bar"
+          stacked
+          height={240}
+          labels={days.map((d) => d.date.slice(5))}
+          series={[
+            { label: "Incoming", data: days.map((d) => d.incoming), color: "success" },
+            { label: "Outgoing", data: days.map((d) => d.outgoing), color: "primary" },
+            { label: "Failed", data: days.map((d) => d.failed), color: "danger" },
+          ]}
+        />
+      </div>
+    </Box>
+  );
+}
+
 export default function StatCards({ data }: { data?: Dashboard }) {
   if (!data) {
     return (
@@ -52,6 +84,12 @@ export default function StatCards({ data }: { data?: Dashboard }) {
           <Skeleton className="h-32 rounded-box" />
           <Skeleton className="h-32 rounded-box" />
         </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-24 rounded-box" />
+          ))}
+        </div>
+        <Skeleton className="h-72 rounded-box" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-24 rounded-box" />
@@ -80,6 +118,22 @@ export default function StatCards({ data }: { data?: Dashboard }) {
           </Card>
         ))}
       </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {MESSAGES(data.whatsapp).map(({ label, value, icon: Icon, tone }) => (
+          <Box key={label} className={cn("p-2", BOX_PANEL)}>
+            <div className={cn("flex items-center gap-3 p-4", PANEL)}>
+              <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-control", tone)}>
+                <Icon className="size-5" />
+              </span>
+              <div className="min-w-0 leading-tight">
+                <p className="text-2xl font-semibold text-foreground">{value.toLocaleString()}</p>
+                <p className="truncate text-sm text-muted-foreground">{label}</p>
+              </div>
+            </div>
+          </Box>
+        ))}
+      </div>
+      <Activity days={data.whatsapp.messages_per_day} total={data.whatsapp.messages_total} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {ACCESS(data).map(({ label, value, icon: Icon, to, tone }) => (
           <Card key={label} to={to}>

@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Megaphone } from "lucide-react";
+import Segmented from "@components/ui/Segmented";
+import StatusAndLists from "@modules/whatsapp/broadcast/StatusAndLists";
 import PageMeta from "@components/common/PageMeta";
 import Badge from "@components/ui/Badge";
 import Box, { BOX_PANEL, PANEL } from "@components/ui/Box";
@@ -34,7 +36,7 @@ function Queued({ batch, onReset }: { batch: Broadcast; onReset: () => void }) {
   );
 }
 
-export default function BroadcastPage() {
+function BulkBroadcast() {
   const { sendBroadcast, pending } = useSendBroadcast();
   const [raw, setRaw] = useState("");
   const [message, setMessage] = useState("");
@@ -98,6 +100,21 @@ export default function BroadcastPage() {
           )}
         </div>
       </Box>
+    </>
+  );
+}
+
+const TABS = ["Bulk", "Status update", "Broadcast lists"] as const;
+
+export default function BroadcastPage() {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Bulk");
+
+  return (
+    <>
+      <div className="mb-3 flex overflow-x-auto">
+        <Segmented label="Broadcast type" options={TABS} value={tab} onChange={setTab} className="min-w-max" />
+      </div>
+      {tab === "Bulk" ? <BulkBroadcast /> : <StatusAndLists tab={tab} />}
     </>
   );
 }
