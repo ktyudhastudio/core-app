@@ -1,5 +1,7 @@
 import useSWR from "swr";
 import axiosInstance from "@lib/axios-instance";
+import { devicePath } from "@services/whatsapp/device/path";
+import useGlobalStore from "@store/useStore";
 import { getRequestError } from "@helpers/request-error";
 import type { Envelope } from "./types";
 
@@ -14,7 +16,9 @@ const keyOf = (path: string, params?: Params) => JSON.stringify([path, clean(par
 export const keyMatch = (path: string) => new RegExp(`^\\["${path.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}`);
 
 /** GET dengan SWR; `path` null menunda permintaan */
-export default function useApi<T>(path: string | null, params?: Params) {
+export default function useApi<T>(rawPath: string | null, params?: Params) {
+  const deviceId = useGlobalStore((state) => state.deviceId);
+  const path = rawPath && devicePath(rawPath, deviceId);
   const fetcher = async () => (await axiosInstance({ withToken: true }).get<Envelope<T>>(path!, { params: clean(params) })).data;
   const { data, error, isLoading, mutate } = useSWR(path ? keyOf(path, params) : null, fetcher, { keepPreviousData: true, revalidateOnFocus: false });
 

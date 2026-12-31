@@ -1,14 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link2, LogOut, MessageCircle, RefreshCw, Smartphone } from "lucide-react";
 import CopyText from "@components/common/CopyText";
-import PageMeta from "@components/common/PageMeta";
 import StateView from "@components/common/StateView";
 import Badge from "@components/ui/Badge";
-import Box, { BOX_PANEL, PANEL } from "@components/ui/Box";
+import { PANEL } from "@components/ui/Box";
 import Button from "@components/ui/Button";
 import ConfirmDialog from "@components/ui/ConfirmDialog";
 import Field from "@components/ui/Field";
 import Input from "@components/ui/Input";
+import Sheet from "@components/ui/Sheet";
 import Skeleton from "@components/ui/Skeleton";
 import { toaster } from "@components/ui/Toaster";
 import { cn } from "@helpers/cn";
@@ -20,6 +20,7 @@ import useLogout from "@services/whatsapp/connection/hooks/useLogout";
 import useReconnect from "@services/whatsapp/connection/hooks/useReconnect";
 import useRequestPairingCode from "@services/whatsapp/connection/hooks/useRequestPairingCode";
 import type { Connection } from "@services/whatsapp/connection/interfaces/connection.type";
+import type { Device } from "@services/whatsapp/device/interfaces/device.type";
 
 const STATE_LABEL = { open: "Connected", connecting: "Connecting", close: "Disconnected" } as const;
 
@@ -29,8 +30,8 @@ function Countdown({ until }: { until: number }) {
   return <span className="tabular-nums">{seconds > 0 ? `Refreshes in ${seconds}s` : "Refreshing..."}</span>;
 }
 
-function PairingForm({ connection, manage, onDone }: { connection: Connection; manage: boolean; onDone: () => void }) {
-  const { requestPairingCode, pending } = useRequestPairingCode();
+function PairingForm({ deviceId, connection, manage, onDone }: { deviceId: string; connection: Connection; manage: boolean; onDone: () => void }) {
+  const { requestPairingCode, pending } = useRequestPairingCode(deviceId);
   const [digits, setDigits] = useState("");
   const [error, setError] = useState<string>();
   const [code, setCode] = useState<string | null>(null);
@@ -80,12 +81,13 @@ function PairingForm({ connection, manage, onDone }: { connection: Connection; m
   );
 }
 
-export default function StatusPage() {
+/** QR, pairing code, dan status sambungan satu nomor */
+function ConnectionBody({ deviceId, onChanged }: { deviceId: string; onChanged: () => void }) {
   const can = useCan();
   const manage = can("whatsapp-connection manage");
-  const { data, legacy, error, reload } = useGetConnection();
-  const { logout, pending: loggingOut } = useLogout();
-  const { reconnect, pending: reconnecting } = useReconnect();
+  const { data, legacy, error, reload } = useGetConnection(deviceId);
+  const { logout, pending: loggingOut } = useLogout(deviceId);
+  const { reconnect, pending: reconnecting } = useReconnect(deviceId);
   const [confirm, setConfirm] = useState(false);
   const expiry = data?.qrExpiresAt ? new Date(data.qrExpiresAt).getTime() : 0;
 
@@ -99,27 +101,27 @@ export default function StatusPage() {
 
   const connected = !!data?.connected;
 
+  /** daftar nomor ikut diperbarui begitu tersambung atau terputus */
+  useEffect(() => {
+    if (data) onChanged();
+  }, [data?.connected]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <>
-      <PageMeta title="WhatsApp connection" />
-      <Box className={cn("mx-auto flex max-w-3xl flex-col gap-2 p-2 pt-2", BOX_PANEL)}>
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-3 px-3">
-          <h1 className="font-medium text-foreground">WhatsApp connection</h1>
-          <div className="flex gap-2">
-            {manage && !legacy && (
-              <Button size="sm" look="outline" variant="ghost" disabled={reconnecting} onClick={() => run(reconnect, "Couldn't reconnect", "Reconnecting")}>
-                <RefreshCw />
-                {reconnecting ? "Please wait..." : "Reconnect"}
-              </Button>
-            )}
-            {manage && !legacy && connected && (
-              <Button size="sm" variant="danger" look="outline" onClick={() => setConfirm(true)}>
-                <LogOut />
-                Disconnect
-              </Button>
-            )}
-          </div>
+    <div className="flex flex-col gap-3">
+      {manage && !legacy && (
+        <div className="flex justify-end gap-2">
+          <Button size="sm" look="outline" variant="ghost" disabled={reconnecting} onClick={() => run(reconnect, "Couldn't reconnect", "Reconnecting")}>
+            <RefreshCw />
+            {reconnecting ? "Please wait..." : "Reconnect"}
+          </Button>
+          {connected && (
+            <Button size="sm" variant="danger" look="outline" onClick={() => setConfirm(true)}>
+              <LogOut />
+              Disconnect
+            </Button>
+          )}
         </div>
+      )}
         {error && !data ? (
           <div className={PANEL}>
             <StateView kind="error" title="Couldn't check the connection" text={error} />
@@ -155,8 +157,8 @@ export default function StatusPage() {
               </div>
             </div>
             {!connected && !legacy && (
-              <div className={cn("grid gap-6 p-5 md:grid-cols-2", PANEL)}>
-                <div className="flex flex-col items-start gap-3">
+              <div className={cn("flex flex-col gap-6 p-5", PANEL)}>
+                <div className="flex flex-col items-center gap-3 text-center">
                   <h2 className="font-medium text-foreground">Scan the QR code</h2>
                   {data.qrImage ? (
                     <>
@@ -170,12 +172,11 @@ export default function StatusPage() {
                   )}
                   <p className="text-sm text-muted-foreground">On the phone: WhatsApp, Linked devices, Link a device.</p>
                 </div>
-                <PairingForm connection={data} manage={manage} onDone={() => void reload()} />
+                <PairingForm deviceId={deviceId} connection={data} manage={manage} onDone={() => void reload()} />
               </div>
             )}
           </>
         )}
-      </Box>
       <ConfirmDialog
         open={confirm}
         onClose={() => setConfirm(false)}
@@ -186,6 +187,15 @@ export default function StatusPage() {
         pending={loggingOut}
         onConfirm={() => run(logout, "Couldn't disconnect", "Disconnected")}
       />
-    </>
+    </div>
+  );
+}
+
+/** Panel samping koneksi; `device` null = tertutup */
+export default function ConnectionSheet({ device, onClose, onChanged }: { device: Device | null; onClose: () => void; onChanged: () => void }) {
+  return (
+    <Sheet title={device?.name ?? "Connection"} description="Link this number to WhatsApp." open={!!device} onOpenChange={(next) => !next && onClose()} className="max-w-md">
+      {device && <ConnectionBody key={device.id} deviceId={device.id} onChanged={onChanged} />}
+    </Sheet>
   );
 }
