@@ -1,5 +1,3 @@
-export type { MessageKey } from "@services/whatsapp/chat/interfaces/chat.type";
-
 export interface PollPayload {
   name: string;
   values: string[];
