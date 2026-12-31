@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Plus, QrCode } from "lucide-react";
 import PageMeta from "@components/common/PageMeta";
 import FormSheet from "@components/common/FormSheet";
 import ListCard from "@components/common/ListCard";
-import RowActions, { IconAction } from "@components/common/RowActions";
+import RowActions from "@components/common/RowActions";
 import Badge from "@components/ui/Badge";
 import Button from "@components/ui/Button";
 import Checkbox from "@components/ui/Checkbox";
@@ -14,22 +14,20 @@ import Input from "@components/ui/Input";
 import { Td, Th, DataTableHeadRow } from "@components/ui/Table";
 import { toaster } from "@components/ui/Toaster";
 import useCan from "@hooks/useCan";
+import ConnectionSheet from "@modules/whatsapp/device/ConnectionSheet";
 import useCreateDevice from "@services/whatsapp/device/hooks/useCreateDevice";
 import useDeleteDevice from "@services/whatsapp/device/hooks/useDeleteDevice";
 import useGetDevices from "@services/whatsapp/device/hooks/useGetDevices";
 import useUpdateDevice from "@services/whatsapp/device/hooks/useUpdateDevice";
 import type { Device } from "@services/whatsapp/device/interfaces/device.type";
-import useGlobalStore from "@store/useStore";
 
 const EMPTY = { name: "", enabled: true, is_default: false };
 
 export default function DevicesPage() {
   const can = useCan();
   const manage = can("whatsapp-devices manage");
-  const navigate = useNavigate();
-  const setDeviceId = useGlobalStore((state) => state.setDeviceId);
   const [page, setPage] = useState(1);
-  const { data, pagination, loading, error } = useGetDevices({ page, page_limit: 15 });
+  const { data, pagination, loading, error, reload } = useGetDevices({ page, page_limit: 15 });
   const { createDevice, pending: creating } = useCreateDevice();
   const { updateDevice, pending: updating } = useUpdateDevice();
   const { deleteDevice, pending: removing } = useDeleteDevice();
@@ -44,10 +42,11 @@ export default function DevicesPage() {
     setEditing(target);
   };
 
-  const connect = (device: Device) => {
-    setDeviceId(device.id);
-    navigate("/whatsapp/status");
-  };
+  /** nomor yang panel koneksinya terbuka; disimpan di URL agar bisa dibuka lewat tautan */
+  const [params, setParams] = useSearchParams();
+  const connectId = params.get("connect");
+  const connecting = data?.find((device) => device.id === connectId) ?? null;
+  const connect = (id: string) => setParams(id ? { connect: id } : {}, { replace: true });
 
   const save = async () => {
     if (!editing) return;
@@ -56,6 +55,7 @@ export default function DevicesPage() {
 
     toaster.success({ title: editing === "new" ? "Number added" : "Number updated" });
     setEditing(null);
+    if (editing === "new" && result.data) connect(result.data.id);
   };
 
   const remove = async () => {
@@ -115,9 +115,10 @@ export default function DevicesPage() {
               </Td>
               <Td align="end">
                 <RowActions onEdit={manage ? () => open(device) : undefined} onDelete={manage && !device.is_default ? () => setDeleting(device) : undefined}>
-                  <IconAction label="Connection" onClick={() => connect(device)}>
+                  <Button size="sm" look="outline" variant="ghost" onClick={() => connect(device.id)}>
                     <QrCode />
-                  </IconAction>
+                    {device.status === "open" ? "Connection" : "Scan QR"}
+                  </Button>
                 </RowActions>
               </Td>
             </tr>
@@ -131,6 +132,7 @@ export default function DevicesPage() {
         {editing !== "new" && <Checkbox label="Enabled" checked={form.enabled} onCheckedChange={(on) => setForm({ ...form, enabled: on === true })} />}
         <Checkbox label="Default number (used for login codes)" checked={form.is_default} disabled={editing !== "new" && editing?.is_default} onCheckedChange={(on) => setForm({ ...form, is_default: on === true })} />
       </FormSheet>
+      <ConnectionSheet device={connecting} onClose={() => connect("")} onChanged={() => void reload()} />
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}

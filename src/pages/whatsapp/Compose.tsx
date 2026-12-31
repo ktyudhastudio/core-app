@@ -116,7 +116,7 @@ export default function ComposePage() {
             <div role="alert" className="flex flex-wrap items-center gap-3 rounded-control border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-foreground">
               <TriangleAlert className="size-4 shrink-0 text-warning" />
               <span className="flex-1">{device.name} isn't connected to WhatsApp yet.</span>
-              <Link to="/whatsapp/status" className="font-medium text-primary hover:underline">
+              <Link to={`/whatsapp/devices?connect=${device.id}`} className="font-medium text-primary hover:underline">
                 Connect it
               </Link>
             </div>

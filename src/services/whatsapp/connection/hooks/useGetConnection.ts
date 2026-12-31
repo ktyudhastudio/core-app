@@ -4,7 +4,6 @@ import { getRequestError } from "@helpers/request-error";
 import type { Envelope } from "@lib/swr/types";
 import { WA_ENDPOINTS } from "../../endpoints";
 import { devicePath } from "../../device/path";
-import useGlobalStore from "@store/useStore";
 import type { Connection } from "../interfaces/connection.type";
 
 const fallback = (connected: boolean): Connection => ({
@@ -19,8 +18,7 @@ const fallback = (connected: boolean): Connection => ({
 });
 
 /** Status sambungan WhatsApp; polling 2,5 dtk selama belum tersambung. Jatuh ke GET /whatsapp/status bila endpoint koneksi 403/404. */
-export default function useGetConnection() {
-  const deviceId = useGlobalStore((state) => state.deviceId);
+export default function useGetConnection(deviceId: string) {
   const fetcher = async (): Promise<{ connection: Connection; legacy: boolean }> => {
     const http = axiosInstance({ withToken: true });
     try {

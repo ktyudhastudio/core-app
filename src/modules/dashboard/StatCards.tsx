@@ -16,7 +16,7 @@ function Connection({ connected }: { connected: boolean | null }) {
   const Icon = up ? Wifi : WifiOff;
 
   return (
-    <Card to="/whatsapp/status">
+    <Card to="/whatsapp/devices">
       <div className={cn("flex h-full items-center gap-5 p-5", PANEL)}>
         <span className={cn("relative flex size-16 shrink-0 items-center justify-center rounded-full", up ? "bg-success/10 text-success" : connected === false ? "bg-danger/10 text-danger" : "bg-muted text-muted-foreground")}>
           {up && <span className="absolute inset-0 animate-ping rounded-full bg-success/15" />}

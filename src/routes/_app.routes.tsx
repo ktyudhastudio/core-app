@@ -12,7 +12,6 @@ const BroadcastPage = lazy(() => import("@pages/whatsapp/Broadcast"));
 const GroupsPage = lazy(() => import("@pages/whatsapp/Groups"));
 const PrivacyPage = lazy(() => import("@pages/whatsapp/Privacy"));
 const ComposePage = lazy(() => import("@pages/whatsapp/Compose"));
-const StatusPage = lazy(() => import("@pages/whatsapp/Status"));
 const DevicesPage = lazy(() => import("@pages/whatsapp/Devices"));
 const FilesPage = lazy(() => import("@pages/storage/Files"));
 const FoldersPage = lazy(() => import("@pages/storage/Folders"));
@@ -43,7 +42,7 @@ const appRoutes: RouteObject[] = [
           { path: "groups", element: <GroupsPage /> },
           { path: "privacy", element: <PrivacyPage /> },
           { path: "compose", element: <ComposePage /> },
-          { path: "status", element: <StatusPage /> },
+          { path: "status", element: <Navigate to="/whatsapp/devices" replace /> },
         ],
       },
       { path: "storage/files", element: <FilesPage /> },

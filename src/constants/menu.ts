@@ -1,6 +1,6 @@
 import {
   CloudUpload, Folder, FolderOpen, KeyRound, LayoutDashboard, LockKeyhole, MessageCircle, MessageSquareShare,
-  ShieldCheck, Smartphone, UsersRound, Wifi, type LucideIcon,
+  ShieldCheck, Smartphone, UsersRound, type LucideIcon,
   Megaphone,
 } from "lucide-react";
 
@@ -30,7 +30,6 @@ export const MENU: MenuEntry[] = [
   { title: "Broadcast", icon: Megaphone, to: "/whatsapp/broadcast", permission: "whatsapp broadcast" },
   { title: "Privacy", icon: LockKeyhole, to: "/whatsapp/privacy", permission: "whatsapp-privacy read" },
   { title: "Numbers", icon: Smartphone, to: "/whatsapp/devices", permission: "whatsapp-devices read" },
-  { title: "Connection", icon: Wifi, to: "/whatsapp/status", permission: "whatsapp status" },
   "Storage",
   { title: "Files", icon: FolderOpen, to: "/storage/files", permission: "storage-files read" },
   { title: "Folders", icon: Folder, to: "/storage/folders", permission: "storage-folders read" },
