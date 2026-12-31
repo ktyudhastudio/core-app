@@ -1,9 +1,11 @@
 import useMenu from "@hooks/useMenu";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, KeyRound, LayoutGrid, LogOut, Moon, Sun } from "lucide-react";
+import { Bell, KeyRound, LayoutGrid, LogOut, Moon, Sun, UserRound } from "lucide-react";
 import Avatar from "@components/ui/Avatar";
+import Badge from "@components/ui/Badge";
 import Command, { type CommandItem } from "@components/ui/Command";
+import ConfirmDialog from "@components/ui/ConfirmDialog";
 import Menu, { type MenuEntry } from "@components/ui/Menu";
 import Popover from "@components/ui/Popover";
 import type { TriggerProps } from "@components/ui/zag";
@@ -33,6 +35,7 @@ const GROUP_ICONS = { Pages: <LayoutGrid /> };
 
 const LOGOUT = "/login";
 const ACCOUNT: MenuEntry[] = [
+  { value: "/account/settings", label: "My account", icon: <UserRound /> },
   { value: "/api-keys", label: "API keys", icon: <KeyRound /> },
   { type: "separator" },
   { value: LOGOUT, label: "Log out", icon: <LogOut /> },
@@ -46,33 +49,67 @@ export function useCurrentUser() {
 
 function AccountHeader() {
   const { name, email } = useCurrentUser();
+  const me = useGlobalStore((state) => state.me);
 
   return (
-    <div className="flex items-center gap-3">
-      <Avatar name={name} className="size-9 rounded-full text-xs" />
-      <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-medium text-foreground">{name}</p>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">{email}</p>
+    <div className="max-w-72">
+      <div className="flex items-center gap-3">
+        <Avatar name={name} className="size-9 rounded-full text-xs" />
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-sm font-medium text-foreground">{name}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">{email}</p>
+          {me?.whatsapp && <p className="mt-0.5 truncate text-xs text-muted-foreground">+{me.whatsapp}</p>}
+        </div>
       </div>
+      {!!me?.roles?.length && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {me.roles.map((role) => (
+            <Badge key={role} variant="primary" look="outline">
+              {role}
+            </Badge>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-/** Menu akun; Log out memanggil API lalu kembali ke /login */
+/** Menu akun; Log out minta konfirmasi, memanggil API, lalu kembali ke /login */
 export function AccountMenu({ trigger }: { trigger: (props: TriggerProps) => React.ReactNode }) {
   const navigate = useNavigate();
   const logout = useLogout();
   const setMe = useGlobalStore((state) => state.setMe);
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
 
-  const select = async (value: string) => {
-    if (value === LOGOUT) {
+  const select = (value: string) => (value === LOGOUT ? setConfirming(true) : navigate(value));
+
+  const confirm = async () => {
+    setPending(true);
+    try {
       await logout();
+    } finally {
+      // token sudah dihapus walau API gagal, jadi tetap keluar
       setMe(undefined);
+      navigate(LOGOUT, { replace: true });
     }
-    navigate(value, { replace: value === LOGOUT });
   };
 
-  return <Menu items={ACCOUNT} className="min-w-60" onSelect={select} header={<AccountHeader />} trigger={trigger} />;
+  return (
+    <>
+      <Menu items={ACCOUNT} className="min-w-60" onSelect={select} header={<AccountHeader />} trigger={trigger} />
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title="Log out?"
+        description="You'll need a new WhatsApp code to sign in again."
+        confirmLabel="Log out"
+        danger
+        pending={pending}
+        onConfirm={confirm}
+      />
+    </>
+  );
 }
 
 /** Pencarian, mode gelap, notifikasi, akun. `frame`: di atas warna frame */

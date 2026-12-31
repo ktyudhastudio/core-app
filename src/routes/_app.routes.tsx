@@ -16,6 +16,7 @@ const DevicesPage = lazy(() => import("@pages/whatsapp/Devices"));
 const FilesPage = lazy(() => import("@pages/storage/Files"));
 const FoldersPage = lazy(() => import("@pages/storage/Folders"));
 const ApiKeysPage = lazy(() => import("@pages/developer/ApiKeys"));
+const AccountPage = lazy(() => import("@pages/account/Settings"));
 const NotFoundPage = lazy(() => import("@pages/global/OtherPage/NotFoundPage"));
 
 const appRoutes: RouteObject[] = [
@@ -48,6 +49,7 @@ const appRoutes: RouteObject[] = [
       { path: "storage/files", element: <FilesPage /> },
       { path: "storage/folders", element: <FoldersPage /> },
       { path: "api-keys", element: <ApiKeysPage /> },
+      { path: "account/settings", element: <AccountPage />, handle: { title: "My account" } },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

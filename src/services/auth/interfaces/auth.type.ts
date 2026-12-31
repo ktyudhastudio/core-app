@@ -11,6 +11,8 @@ export interface User {
   is_super_admin?: boolean;
 }
 
+export type ProfilePayload = Pick<User, "name" | "email"> & { whatsapp: string };
+
 export interface TokenPair {
   token: string;
   refresh_token: string;
